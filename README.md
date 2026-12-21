@@ -2,7 +2,14 @@
 
 Страницы для просмотра в браузере. Репозиторий и все файлы публичны.
 
-## 1183 · The Bailey
+## 1183 · The Bailey · Гибрид и версия 0.2
+
+- [Clubroom](https://ignatmagnat123123-ctrl.github.io/temp/1183-hybrid/#clubroom)
+- [Leasing](https://ignatmagnat123123-ctrl.github.io/temp/1183-hybrid/#leasing)
+
+Кнопки «Гибрид» и «0.2» переключают модели с сохранением ракурса.
+
+## 1183 · The Bailey · Версия 0.2
 
 - [Clubroom](https://ignatmagnat123123-ctrl.github.io/temp/1183/#clubroom)
 - [Leasing](https://ignatmagnat123123-ctrl.github.io/temp/1183/#leasing)

@@ -1,0 +1,104 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>1183 · Сравнение геометрии</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebeae6;color:#242c2c;font:14px "Segoe UI",sans-serif;overflow:hidden}canvas{display:block;position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,footer,nav,.tools{display:flex;align-items:center;gap:6px}header,footer{position:fixed;left:22px;right:22px;justify-content:space-between;z-index:2;pointer-events:none;flex-wrap:wrap;gap:10px}header{top:20px}footer{bottom:18px;font-size:13px;color:#444d4d}nav,.tools,footer span{border:1px solid #0001;background:#ffffffed;border-radius:12px;padding:5px;pointer-events:auto;box-shadow:0 2px 6px #0000000a}strong{font-size:18px;letter-spacing:-.4px}small{display:block;color:#54615d;margin-top:3px;font-size:12px}button{border:none;background:none;cursor:pointer;font:600 14px "Segoe UI";color:inherit;border-radius:8px;padding:9px 14px;white-space:nowrap}button:hover{background:#e8ebe7}button[aria-pressed=true]{background:#193e38;color:white}footer span{padding:9px 14px}#msg{position:fixed;inset:42% 10% auto;text-align:center;pointer-events:none} @media(max-width:1200px){header,footer{left:10px;right:10px}header{top:10px}header>div:first-child{display:none}button{padding:8px 10px;font-size:13px}footer{bottom:8px;font-size:12px}footer span:last-child{display:none}}
+@media(max-width:880px){header{justify-content:center;gap:4px}button{padding:7px 8px}footer{justify-content:center}}</style>
+<canvas id="view"></canvas><header><div><strong>1183 &nbsp;·&nbsp; The Bailey</strong><small>Сравнение геометрии</small></div>
+<nav><button id="club" aria-pressed="true">Clubroom</button><button id="lease" aria-pressed="false">Leasing</button></nav>
+<nav><button id="prior" aria-pressed="false">0.2</button><button id="new" aria-pressed="true">Гибрид</button></nav>
+<div class="tools"><button id="detail">Мебель</button><button id="clay" aria-pressed="false">Без текстур</button><button id="topview">Сверху</button><button id="wire" aria-pressed="false">Сетка</button><button id="reset">Сбросить</button></div></header>
+<div id="msg">Загружаю модели…</div>
+<footer><span id="stats">1183</span><span>Левая кнопка — вращать &nbsp; · &nbsp; Колесо — зум &nbsp; · &nbsp; Правая — сдвиг</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+window.addEventListener('error',e=>$('msg').textContent=e.message);
+window.addEventListener('unhandledrejection',e=>$('msg').textContent=String(e.reason));
+</script>
+<script type="module">
+import * as T from '../1183/three.js';
+import {GLTFLoader} from '../1183/loader.js';
+import {OrbitControls} from '../1183/controls.js';
+const renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,alpha:false});
+renderer.setClearColor(0xebeae6);renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.02,500);
+camera.position.set(-14,21,17);
+const control=new OrbitControls(camera,renderer.domElement);control.minDistance=.2;control.maxDistance=110;control.zoomToCursor=true;
+const render=()=>renderer.render(scene,camera);
+control.addEventListener('change',render);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);render()}
+addEventListener('resize',resize);resize();
+const models={},loading={},loader=new GLTFLoader();
+const urls={club:'./clubroom.glb',lease:'./leasing.glb',clubOld:'../1183/clubroom.glb',leaseOld:'../1183/leasing.glb'};
+const fromHash=()=>location.hash.toLowerCase()==='#leasing'?'lease':'club';
+const hemi=new T.HemisphereLight(0xfffdf7,0xb5c4d2,1.62);scene.add(hemi);
+const sun=new T.DirectionalLight(0xfff8ed,2.2);sun.position.set(-4,7,3);scene.add(sun);
+const clay=new T.MeshStandardMaterial({color:0xc2bbb0,roughness:.88,flatShading:true});
+let plain=false;
+let active='club',wire=false,prior=false;
+async function load(id){
+ const gltf=await loader.loadAsync(urls[id]);let count=0,spheres=0;
+ gltf.scene.traverse(n=>{
+   if(!n.isMesh)return;
+   if(!n.name.startsWith("mesh_")){n.visible=false;if(n.name.startsWith("Sphere"))spheres++;return}
+   count+=n.geometry.index.count/3;
+   n.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+   n.material=new T.MeshBasicMaterial({map:n.material.map,side:T.FrontSide});
+   n.userData.original=n.material;
+   if(plain)n.material=clay;
+   const lines=new T.LineSegments(new T.WireframeGeometry(n.geometry),new T.LineBasicMaterial({color:0x142a27,opacity:.32,transparent:true,depthWrite:false}));lines.visible=wire;n.add(lines)
+ });
+ models[id]={group:gltf.scene,count,spheres};gltf.scene.visible=false;scene.add(gltf.scene);
+}
+function home(top=false){
+ camera.fov=39;camera.updateProjectionMatrix();
+ const target=active==='club'?new T.Vector3(0,.15,0):new T.Vector3(0,-.25,0);
+ const d=(active==='club'?34:38)*Math.max(1,1.12/camera.aspect);
+ camera.position.copy(target).addScaledVector((top?new T.Vector3(0,1,.0001):new T.Vector3(-.368,.766,.527)).normalize(),d);
+ control.target.copy(target);control.update();render()
+}
+async function select(id,keepView=false){
+ active=id;
+ const key=id+(prior?'Old':'');
+ for(const k of ['club','lease'])$(k).setAttribute('aria-pressed',String(k===id));
+ for(const model of Object.values(models))model.group.visible=false;
+ if(!keepView)home();else render();
+ if(!models[key]){
+  $('stats').textContent='1183';
+  $('msg').textContent='Загружаю модель…';
+  try{await (loading[key]??=load(key))}catch(e){
+   delete loading[key];
+   if(key===active+(prior?'Old':''))$('msg').textContent='Не удалось загрузить модель. Обновите страницу.';
+   return
+  }
+ }
+ if(key!==active+(prior?'Old':''))return;
+ const m=models[key];
+ m.group.visible=true;
+ $('msg').textContent='';
+ $('stats').textContent=m.spheres+' панорам  ·  '+m.count.toLocaleString('ru-RU')+' треугольников';
+ render()
+}
+$('club').onclick=()=>{location.hash='clubroom'};
+$('lease').onclick=()=>{location.hash='leasing'};
+addEventListener('hashchange',()=>select(fromHash()));
+$('reset').onclick=()=>home();$('topview').onclick=()=>home(true);
+$('wire').onclick=()=>{wire=!wire;$('wire').setAttribute('aria-pressed',String(wire));scene.traverse(o=>{if(o.isLineSegments)o.visible=wire});render()};
+$('view').ondblclick=()=>home();
+function mode(old){
+ prior=old;
+ $('prior').setAttribute('aria-pressed',String(old));$('new').setAttribute('aria-pressed',String(!old));
+ select(active,true)
+}
+$('prior').onclick=()=>mode(true);$('new').onclick=()=>mode(false);
+$('clay').onclick=()=>{
+ plain=!plain;$('clay').setAttribute('aria-pressed',String(plain));
+ scene.traverse(n=>{if(n.isMesh&&n.userData.original)n.material=plain?clay:n.userData.original});render()
+}
+$('detail').onclick=()=>{
+ const club=active==='club';
+ camera.fov=50;camera.updateProjectionMatrix();
+ camera.position.set(...(club?[-1.10,-.44,.71]:[-.76,.07,7.12]));
+ control.target.set(...(club?[-2.94,-1.93,2.77]:[-2.46,-1.00,9.04]));
+ control.update();render()
+};
+select(fromHash());
+</script></html>
