@@ -1,0 +1,81 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>1183 · The Bailey — Clubroom / Leasing</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebeae6;color:#242c2c;font:14px "Segoe UI",sans-serif;overflow:hidden}canvas{display:block;position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,footer,nav,.tools{display:flex;align-items:center;gap:6px}header,footer{position:fixed;left:22px;right:22px;justify-content:space-between;z-index:2;pointer-events:none;flex-wrap:wrap;gap:10px}header{top:20px}footer{bottom:18px;font-size:13px;color:#444d4d}nav,.tools,footer span{border:1px solid #0001;background:#ffffffed;border-radius:12px;padding:5px;pointer-events:auto;box-shadow:0 2px 6px #0000000a}strong{font-size:18px;letter-spacing:-.4px}small{display:block;color:#54615d;margin-top:3px;font-size:12px}button{border:none;background:none;cursor:pointer;font:600 14px "Segoe UI";color:inherit;border-radius:8px;padding:9px 14px;white-space:nowrap}button:hover{background:#e8ebe7}button[aria-pressed=true]{background:#193e38;color:white}footer span{padding:9px 14px}#msg{position:fixed;inset:42% 10% auto;text-align:center;pointer-events:none} @media(max-width:900px){header,footer{left:10px;right:10px}header{top:10px}header>div:first-child{display:none}button{padding:8px 10px;font-size:13px}footer{bottom:8px;font-size:12px}footer span:last-child{display:none}}
+@media(max-width:550px){header{justify-content:center;gap:4px}button{padding:7px 8px}footer{justify-content:center}}</style>
+<canvas id="view"></canvas><header><div><strong>1183 &nbsp;·&nbsp; The Bailey</strong><small>DirectTour 0.2 &nbsp;/&nbsp; 3D-просмотр</small></div>
+<nav><button id="club" aria-pressed="true">Clubroom</button><button id="lease" aria-pressed="false">Leasing</button></nav>
+<div class="tools"><button id="topview">Сверху</button><button id="wire" aria-pressed="false">Сетка</button><button id="reset">Сбросить</button></div></header>
+<div id="msg">Загружаю модели…</div>
+<footer><span id="stats">1183</span><span>Левая кнопка — вращать &nbsp; · &nbsp; Колесо — зум &nbsp; · &nbsp; Правая — сдвиг</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+window.addEventListener('error',e=>$('msg').textContent=e.message);
+window.addEventListener('unhandledrejection',e=>$('msg').textContent=String(e.reason));
+</script>
+<script type="module">
+import * as T from './three.js';
+import {GLTFLoader} from './loader.js';
+import {OrbitControls} from './controls.js';
+const renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,alpha:false});
+renderer.setClearColor(0xebeae6);renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.02,500);
+camera.position.set(-14,21,17);
+const control=new OrbitControls(camera,renderer.domElement);control.minDistance=.2;control.maxDistance=110;control.zoomToCursor=true;
+const render=()=>renderer.render(scene,camera);
+control.addEventListener('change',render);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);render()}
+addEventListener('resize',resize);resize();
+const models={}, loader=new GLTFLoader();
+const urls={club:'./clubroom.glb', lease:'./leasing.glb'};
+const fromHash=()=>location.hash.toLowerCase()==='#leasing'?'lease':'club';
+let active=fromHash(), wire=false;
+async function load(id){
+ const gltf=await loader.loadAsync(urls[id]);let count=0,spheres=0;
+ gltf.scene.traverse(n=>{
+   if(!n.isMesh)return;
+   if(!n.name.startsWith("mesh_")){n.visible=false;if(n.name.startsWith("Sphere"))spheres++;return}
+   count+=n.geometry.index.count/3;
+   n.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+   n.material=new T.MeshBasicMaterial({map:n.material.map,side:T.FrontSide});
+   const lines=new T.LineSegments(new T.WireframeGeometry(n.geometry),new T.LineBasicMaterial({color:0x142a27,opacity:.32,transparent:true,depthWrite:false}));lines.visible=wire;n.add(lines)
+ });
+ models[id]={group:gltf.scene,count,spheres};gltf.scene.visible=false;scene.add(gltf.scene);
+}
+function home(top=false){
+ const target=active==='club'?new T.Vector3(0,.15,0):new T.Vector3(0,-.25,0);
+ const d=(active==='club'?34:38)*Math.max(1,1.12/camera.aspect);
+ camera.position.copy(target).addScaledVector((top?new T.Vector3(0,1,.0001):new T.Vector3(-.368,.766,.527)).normalize(),d);
+ control.target.copy(target);control.update();render()
+}
+const loading={};
+async function select(id){
+ active=id;
+ for(const k of Object.keys(urls)){
+  $(k).setAttribute('aria-pressed',String(k===id));
+  if(models[k])models[k].group.visible=false;
+ }
+ if(!models[id]){
+  $('stats').textContent='1183';
+  $('msg').textContent='Загружаю модель…';
+  render();
+  try{await (loading[id]??=load(id))}catch(e){
+   delete loading[id];
+   if(active===id)$('msg').textContent='Не удалось загрузить модель. Обновите страницу.';
+   return
+  }
+ }
+ if(id!==active)return;
+ const m=models[id];
+ m.group.visible=true;
+ $('msg').textContent='';
+ $('stats').textContent=m.spheres+' панорам  ·  '+m.count.toLocaleString('ru-RU')+' треугольников';
+ home()
+}
+$('club').onclick=()=>{location.hash='clubroom'};
+$('lease').onclick=()=>{location.hash='leasing'};
+addEventListener('hashchange',()=>select(fromHash()));
+$('reset').onclick=()=>home();$('topview').onclick=()=>home(true);
+$('wire').onclick=()=>{wire=!wire;$('wire').setAttribute('aria-pressed',String(wire));scene.traverse(o=>{if(o.isLineSegments)o.visible=wire});render()};
+$('view').ondblclick=()=>home();
+select(active);
+</script></html>
