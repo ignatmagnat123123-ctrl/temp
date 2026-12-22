@@ -1,0 +1,10 @@
+{
+  "width": 1366,
+  "height": 728,
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "ready": 8963,
+  "frames": 119,
+  "fps": 60,
+  "p95": 18,
+  "chrome": "159.0.8154.112"
+}

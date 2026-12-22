@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>850 Grand Avenue • The View</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <strong>THE VIEW</strong>
+      <h1>850 Grand Avenue <span>Saint Paul, MN</span></h1>
+      <a href="./district/">Район 500 м ↗</a>
+      <button
+        id="light"
+        title="Проверить реакцию поверхностей на свет"
+        aria-pressed="false"
+      >
+        ☀　Дневной свет
+      </button>
+      <button id="info" aria-label="О реконструкции">i</button>
+    </header>
+    <main>
+      <canvas aria-label="Трёхмерная витрина на Гранд-авеню"></canvas
+      ><output>Загружаю материалы…</output>
+    </main>
+    <footer>
+      <nav aria-label="Фрагменты">
+        <button aria-pressed="true">Общий вид</button><button>Камень</button
+        ><button>Витрина</button><button>Кирпич</button><button>Тротуар</button
+        ><button>Асфальт</button><button>Вазон</button>
+      </nav>
+      <a
+        href="https://res.cloudinary.com/jll-global-sandbox/image/upload/v1777566695/MyListing/public/prod/property-714841/grand-ave-portfolio2026-compressed.pdf#page=6"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Фото JLL · стр. 6 ↗</a
+      >
+    </footer>
+    <dialog>
+      <button id="close" aria-label="Закрыть">×</button
+      ><small>THE VIEW　 /　 01</small>
+      <h2>850 Grand Avenue</h2>
+      <p>
+        Этюд по фотографии входа в Victoria Crossing South, на южной стороне
+        Grand Avenue. Снимок справа на шестой странице буклета JLL. Дата съёмки
+        неизвестна.
+      </p>
+      <p>
+        По фотографии восстановлены ритм витрин, углубление входа и пропорции
+        облицовки. Размеры оценочные. За границей фото тротуар, дорога и
+        соседние объёмы условны. Оформление за стеклом и улица в отражении
+        служат для проверки материалов.
+      </p>
+      <p>
+        Камера остаётся на месте. Кнопки внизу показывают фрагменты с повышенной
+        детализацией. Кнопка солнца переключает направленный свет. Клавиши 1–7
+        выбирают вид.
+      </p>
+      <p>
+        Материалы и панорама освещения —
+        <a href="https://polyhaven.com/" target="_blank" rel="noopener"
+          >Poly Haven ↗</a
+        >
+        и
+        <a
+          href="https://ambientcg.com/a/Travertine005"
+          target="_blank"
+          rel="noopener"
+          >ambientCG ↗</a
+        >
+        (CC0). Веб-рендеринг — Three.js.
+      </p>
+    </dialog>
+    <script type="module" src="./scene.js"></script>
+  </body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grand Avenue • Район 500 м — The View</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="map.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="../">THE VIEW</a><span>Saint Paul, MN</span>
+      <nav aria-label="Слои карты">
+        <button data-mode="0">Снимок</button><button data-mode="1">Улицы</button
+        ><button data-mode="2">Рельеф</button
+        ><button data-mode="3">Застройка</button
+        ><button data-mode="4" aria-pressed="true">Фасады</button>
+        <button id="walk" aria-pressed="false">Прогулка</button>
+      </nav>
+      <a href="../" class="back">Фасад 850 Grand ↗</a>
+    </header>
+    <main>
+      <canvas
+        aria-label="Трёхмерная карта Grand Avenue радиусом 500 метров"
+      ></canvas>
+      <div id="markers"></div>
+      <div id="tour">
+        <select id="place" aria-label="Ракурс прогулки"></select>
+        <button
+          id="origin"
+          title="К началу ракурса"
+          aria-label="К началу ракурса"
+        >
+          ↺
+        </button>
+        <button data-move="ArrowLeft" aria-label="Повернуть влево">↶</button>
+        <button data-move="KeyW" aria-label="Вперёд">↑</button>
+        <button data-move="KeyS" aria-label="Назад">↓</button>
+        <button data-move="ArrowRight" aria-label="Повернуть вправо">↷</button>
+        <button id="leave">К карте</button>
+      </div>
+      <aside>
+        <div class="overline"><span class="dot"></span> РАДИУС 500 М</div>
+        <h1>Grand Avenue</h1>
+        <div class="sub">Сент-Пол, Миннесота</div>
+        <section>
+          <h2>Контрольные точки</h2>
+          <div id="stops"></div>
+          <button id="grand">Витрины 850 Grand <span>↗</span></button>
+        </section>
+      </aside>
+      <div class="tools">
+        <button id="compass" aria-label="Север сверху" title="Север сверху">
+          <b>N</b
+          ><svg width="26" height="31" viewBox="0 0 26 31">
+            <path d="M13 1 4 28 13 22Z" fill="#d95229" />
+            <path d="M13 1 22 28 13 22Z" fill="#242b2a" />
+          </svg>
+        </button>
+        <div class="group">
+          <button id="plus" title="Приблизить" aria-label="Приблизить">+</button
+          ><button id="minus" title="Отдалить" aria-label="Отдалить">−</button>
+        </div>
+        <button
+          id="top"
+          title="Вид сверху"
+          aria-label="Вид сверху"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="m3 9 9-5 9 5-9 5z M3 13l9 5 9-5 M3 17l9 5 9-5" />
+          </svg>
+        </button>
+        <button
+          id="trees"
+          aria-pressed="true"
+          aria-label="Деревья"
+          title="Показать или скрыть деревья"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 22v-9m0 4 4-4M12 15l-3-3M8 18a6 6 0 0 1-3-11 7 7 0 0 1 14 0 6 6 0 0 1-3 11Z"
+            />
+          </svg></button
+        ><button id="reset" title="Общий вид" aria-label="Общий вид">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+          </svg>
+        </button>
+      </div>
+      <div class="key">
+        <div id="legend"></div>
+        <div id="object" aria-live="polite"></div>
+        <div class="z">
+          Высота рельефа
+          <button
+            id="vertical"
+            aria-pressed="false"
+            title="Визуально усилить перепад высот"
+          >
+            ×1
+          </button>
+        </div>
+      </div>
+      <div class="readout">
+        <div id="meter"></div>
+        <span id="height">Высота над уровнем моря</span>
+      </div>
+      <output>Собираю модель района…</output>
+    </main>
+    <footer>
+      <span
+        >Тяните для вращения · Колесо для масштаба · Правая кнопка для
+        сдвига</span
+      >
+      <div>
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener"
+          >© OpenStreetMap · ODbL</a
+        >　<a
+          href="https://mntopo.gis.data.mn.gov/"
+          target="_blank"
+          rel="noopener"
+          >MnTopo</a
+        >　<button id="about">Источники ⓘ</button>　<a
+          href="review.html"
+          id="review"
+          >Сверка модели ↗</a
+        >
+      </div>
+    </footer>
+    <dialog>
+      <button id="close" aria-label="Закрыть">×</button>
+      <h2>Основа района</h2>
+      <p>
+        Центр взят из ссылки Google Earth. Координаты 44.94076953, −93.13558422.
+        Радиус 500 м измерен в проекции UTM 15N. Адрес 845 Grand расположен
+        примерно в 75 м от центра.
+      </p>
+      <p>
+        <b>Снимок 2025 года.</b> Подложка NAIP с исходным шагом 60 см. Источник
+        USDA-FPAC-BC Geospatial Enterprise Operations, предоставлено
+        <a
+          href="https://mn.gov/mngeo/gis-data-and-maps/web-map-services/"
+          target="_blank"
+          rel="noopener"
+          >MnGeo</a
+        >. У Grand × Victoria на фото ещё виден торговый центр. В
+        <a
+          href="https://www.openstreetmap.org/way/1548352505"
+          target="_blank"
+          rel="noopener"
+          >OSM</a
+        >
+        участок отмечен как стройка. В модели он заштрихован. Актуальное
+        состояние не подтверждено.
+      </p>
+      <p>
+        <b>Застройка.</b> Учтены все найденные контуры OSM, пересекающие круг,
+        включая гаражи и навесы. Геометрия упрощена. Высота от земли до верха
+        модели крыши рассчитана по облаку точек
+        <a
+          href="https://usgs-lidar-public.s3.amazonaws.com/MN_CentralMissRiver_5_B22/ept.json"
+          target="_blank"
+          rel="noopener"
+          >USGS 3DEP</a
+        >
+        за май 2022 года и рельефу MnTopo. Кроны, перепады кровли и изменения
+        после съёмки могут искажать результат. Рыжие крыши обозначают оценки по
+        этажности или типу. Цвета материалов условные. Нажмите на здание, чтобы
+        увидеть источник.
+        <a href="buildings.json" download>Контуры и объёмы · ODbL 1.0</a>.
+      </p>
+      <p>
+        <b>Деревья.</b> В сцене 1 704 условные кроны. 17 позиций по OSM,
+        остальные оценены по отражениям USGS и цвету ортофото NAIP. Крупные
+        деревья могут быть представлены несколькими кронами. Вид и форма
+        условные. Кнопка с деревом скрывает растительность.
+      </p>
+      <p>
+        <b>Фасады.</b> Материал стен подтверждён в OSM у четырёх кирпичных
+        домов. Для части фасада 850 Grand использован ориентир на
+        <a
+          href="https://res.cloudinary.com/jll-global-sandbox/image/upload/v1777566695/MyListing/public/prod/property-714841/grand-ave-portfolio2026-compressed.pdf#page=6"
+          target="_blank"
+          rel="noopener"
+          >фото JLL</a
+        >. Остальная отделка, окна, двери и крыши подобраны по типу здания.
+        Направление входа оценено по уличной сети. Цвет крыши в этом режиме
+        условный. Источник высоты смотрите в карточке. Текстуры и панорама
+        отражений взяты из эталонной сцены, Poly Haven и ambientCG, CC0.
+      </p>
+      <p>
+        <b>Детали улиц.</b> В режиме фасадов парковки и уличное оборудование
+        привязаны к данным OSM. Стойки светофоров, остановок и знаков смещены к
+        краю проезжей части. Фонари, покрытия, ширина тротуаров, вид сигналов и
+        бордюры условные.
+      </p>
+      <p>
+        <b>Улицы.</b> По линиям
+        <a
+          href="https://www.openstreetmap.org/#map=17/44.94077/-93.13558"
+          target="_blank"
+          rel="noopener"
+          >OpenStreetMap</a
+        >
+        показаны дороги, проезды и пешеходные пути. Ширина оценочная. Два
+        строящихся участка выделены пунктиром. Центры четырёх перекрёстков
+        оценены по снимку. Расстояния до осей карты приведены ниже.
+      </p>
+      <div id="accuracy"></div>
+      <p>
+        <b>Рельеф.</b> Модель поверхности земли MnTopo, шаг 0,5 м, отметки
+        NAVD88. Для экрана сетка упрощена. Режим ×5 усиливает высоту визуально.
+        Числа всегда приведены в реальных метрах. Деления горизонталей через 1
+        м. Толщина подставки условна.
+      </p>
+      <p>
+        <a href="streets.json" download>Уличная сеть и контрольные точки</a> ·
+        © OpenStreetMap contributors,
+        <a
+          href="https://opendatacommons.org/licenses/odbl/1-0/"
+          target="_blank"
+          rel="noopener"
+          >ODbL 1.0</a
+        >
+      </p>
+    </dialog>
+    <script type="module" src="map.js"></script>
+  </body>
+</html>
